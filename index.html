@@ -15,16 +15,28 @@ select{display:block;width:100%;font:inherit;color:inherit;padding:10px;border:1
 .pair{display:flex;gap:10px}.pair label{flex:1}#work{color:#c3f4df}section>*{min-width:0}
 :focus-visible{outline:3px solid #ae6700;outline-offset:2px}
 @media(max-width:500px){nav{display:grid;grid-template-columns:1fr 1fr}nav button{font-size:13px;padding:8px 3px}.buttons button{padding:9px;font-size:14px}header small{font-size:12px}}
+
+main{max-width:1080px;margin:3vh auto}header strong{display:flex;align-items:center;gap:10px}header small{font-weight:600}
+#labnav{display:flex;gap:8px;margin:26px 0 10px}#labnav button{flex:1;font-weight:650;padding:14px 5px}
+nav{margin:0 0 22px}nav button{flex:auto;font-size:14px;padding:9px 6px}
+textarea{width:100%;display:block;resize:vertical;font:17px/1.5 monospace;color:#123b37;background:#f5faf8;border:1px solid #aacbc3;border-radius:10px;padding:13px;margin:6px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:6px 2px;border-bottom:1px solid #ffffff29}th{color:#aff0dc;font-weight:500}td:first-child,th:first-child{text-align:left}
+#detail svg{width:100%;display:block;margin:16px 0 8px}#detail a{color:#bbf5df}#formula{font-size:14px;color:#ccede4}
+.graph output{font-size:17px}.graph section{grid-template-columns:35% 1fr}
+.pair label{min-width:0}output{font-size:clamp(21px,3vw,29px)}button:active{transform:translateY(1px)}
+@media(max-width:800px){.graph section,section{grid-template-columns:1fr}nav{display:grid;grid-template-columns:repeat(4,1fr)}}
+@media(max-width:550px){main{margin:5px auto;padding:12px}#labnav button{font-size:14px}nav{grid-template-columns:1fr 1fr}aside{padding:14px}header strong{font-size:23px}#labnav{margin-top:16px}h1{font-size:23px}table{font-size:12px}}
 </style>
 <main>
-<header><strong>⚗ ChemCalc</strong><small>Student lab tools · v2.0</small></header>
-<nav aria-label="Calculator"></nav>
+<header><strong><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#08695a"/><path d="M14 8h12m-9 0v9L9 30q-1 2 2 2h18q3 0 2-2l-8-13V8M14 23h12" fill="none" stroke="white" stroke-width="2.3"/></svg> ChemCalc</strong><small>Student lab tools · v3.0</small></header>
+<div id="labnav"></div><nav aria-label="Calculator"></nav>
 <article><h1></h1><p id="hint"></p>
 <section>
 <form><div id="fields"></div><div class="buttons"><button type="submit">Calculate</button><button type="button" id="example">Try example</button><button type="button" id="clear">Clear</button></div></form>
-<aside aria-live="polite"><small>RESULT</small><output></output><div id="work"></div><hr><div id="formula"></div></aside>
+<aside aria-live="polite"><small>RESULT</small><output></output><div id="work"></div><div id="detail"></div><hr><div id="formula"></div></aside>
 </section></article>
-<footer><small>Works offline • Results rounded to 6 significant digits • <a href="https://github.com/prasadbg17-star/ChemCalc/issues">Report a problem</a></small></footer>
+<footer><small>Offline ready · <a href="https://ciaaw.org/abridged-atomic-weights.htm">Atomic weights</a> · <a href="https://github.com/prasadbg17-star/ChemCalc/issues">Report a problem</a></small></footer>
 </main>
 <script>
 const calculators=[
@@ -86,7 +98,7 @@ function selectTool(i){
 }
 calculators.forEach(([title],i)=>{
  const b=document.createElement('button');
- b.textContent=title;b.onclick=()=>selectTool(i);$('nav').append(b);
+ b.textContent=title;b.onclick=()=>openTool(-1-i);$('nav').append(b);
 });
 $('form').oninput=()=>resetResult();
 $('form').onsubmit=e=>{
@@ -113,6 +125,205 @@ $('#example').onclick=()=>{
  $('form').requestSubmit();
 };
 $('#clear').onclick=()=>{$('form').reset();if(current===6)loadUnits();resetResult();$('input').focus()};
-selectTool(0);
+const weights={"H":1.008,"He":4.0026,"Li":6.94,"Be":9.0122,"B":10.81,"C":12.011,"N":14.007,"O":15.999,"F":18.998,"Ne":20.18,"Na":22.99,"Mg":24.305,"Al":26.982,"Si":28.085,"P":30.974,"S":32.06,"Cl":35.45,"Ar":39.95,"K":39.098,"Ca":40.078,"Sc":44.956,"Ti":47.867,"V":50.942,"Cr":51.996,"Mn":54.938,"Fe":55.845,"Co":58.933,"Ni":58.693,"Cu":63.546,"Zn":65.38,"Ga":69.723,"Ge":72.63,"As":74.922,"Se":78.971,"Br":79.904,"Kr":83.798,"Rb":85.468,"Sr":87.62,"Y":88.906,"Zr":91.222,"Nb":92.906,"Mo":95.95,"Tc":null,"Ru":101.07,"Rh":102.91,"Pd":106.42,"Ag":107.87,"Cd":112.41,"In":114.82,"Sn":118.71,"Sb":121.76,"Te":127.6,"I":126.9,"Xe":131.29,"Cs":132.91,"Ba":137.33,"La":138.91,"Ce":140.12,"Pr":140.91,"Nd":144.24,"Pm":null,"Sm":150.36,"Eu":151.96,"Gd":157.25,"Tb":158.93,"Dy":162.5,"Ho":164.93,"Er":167.26,"Tm":168.93,"Yb":173.05,"Lu":174.97,"Hf":178.49,"Ta":180.95,"W":183.84,"Re":186.21,"Os":190.23,"Ir":192.22,"Pt":195.08,"Au":196.97,"Hg":200.59,"Tl":204.38,"Pb":207.2,"Bi":208.98,"Po":null,"At":null,"Rn":null,"Fr":null,"Ra":null,"Ac":null,"Th":232.04,"Pa":231.04,"U":238.03,"Np":null,"Pu":null,"Am":null,"Cm":null,"Bk":null,"Cf":null,"Es":null,"Fm":null,"Md":null,"No":null,"Lr":null,"Rf":null,"Db":null,"Sg":null,"Bh":null,"Hs":null,"Mt":null,"Ds":null,"Rg":null,"Cn":null,"Nh":null,"Fl":null,"Mc":null,"Lv":null,"Ts":null,"Og":null};
+function requireThat(ok,message){if(!ok)throw Error(message)}
+const plain=s=>s.trim().replace(/[₀-₉]/g,c=>c.charCodeAt(0)-8320);
+function atoms(raw){
+ const s=plain(raw),total={};
+ requireThat(s.length<=180,'Use a shorter formula.');
+ function add(a,b,k){
+  for(const [el,n] of Object.entries(b)){
+   a[el]=(a[el]||0)+n*k;
+   requireThat(a[el]<=1e8,'Atom count is too large.');
+  }
+ }
+ s.split(/[·.]/).forEach((part,j)=>{
+  let i=0;
+  function count(){
+   const digits=part.slice(i).match(/^\d+/)?.[0]||'';
+   i+=digits.length;
+   requireThat(!digits.startsWith('0')&&digits.length<=6,'Use positive whole subscripts up to six digits.');
+   return Number(digits||1);
+  }
+  function group(close=''){
+   const a={};
+   while(i<part.length && part[i]!==close){
+    let c=part[i],sub;
+    if(c==='('||c==='['){i++;sub=group(c==='('?')':']')}
+    else{
+     const el=part.slice(i).match(/^[A-Z][a-z]?/)?.[0];
+     requireThat(el&&Object.hasOwn(weights,el),'Check symbols and brackets near “'+part.slice(i,i+9)+'”. Use NaCl, for example.');
+     sub={[el]:1};i+=el.length;
+    }
+    add(a,sub,count());
+   }
+   requireThat(Object.keys(a).length,'Enter a complete formula.');
+   if(close){requireThat(part[i]===close,'Missing '+close);i++}
+   return a;
+  }
+  const k=j?count():1;
+  add(total,group(),k);
+ });
+ return total;
+}
+function mass(s){
+ const rows=Object.entries(atoms(s)).map(([el,n])=>{
+  requireThat(weights[el],'No standard atomic weight for '+el+'.');
+  return [el,n,weights[el],n*weights[el]];
+ });
+ const sum=rows.reduce((a,r)=>a+r[3],0);
+ return [fmt(sum)+' g/mol',['Element','Atoms','Weight','Mass %'],rows.map(([e,n,w,m])=>[e,n,w,fmt(m*100/sum)])];
+}
+function gcd(a,b){while(b)[a,b]=[b,a%b];return a<0n?-a:a}
+function reduceRow(row){
+ const d=row.reduce(gcd,0n)||1n;
+ return row.map(n=>n/d);
+}
+// Exact integer elimination for reactions with one independent balance.
+function balance(raw){
+ const sides=plain(raw).split(/->|=>|→|=/).map(side=>side.split('+').map(x=>x.trim().replace(/^\d+\s*(?=[A-Z([])/,'')));
+ requireThat(sides.length===2,'Separate both sides with one arrow (->).');
+ const [left,right]=sides, names=left.concat(right),n=names.length;
+ requireThat(n<=18,'Use at most 18 compounds.');
+ const parts=names.map(atoms),elements=[...new Set(parts.flatMap(Object.keys))];
+ let a=elements.map(el=>parts.map((p,i)=>BigInt(p[el]||0)*(i<left.length?1n:-1n)));
+ const pivots=[];
+ for(let c=0;c<n;c++){
+  const r=pivots.length,k=a.findIndex((row,i)=>i>=r&&row[c]!==0n);
+  if(k<0)continue;
+  [a[r],a[k]]=[a[k],a[r]];
+  const p=a[r];
+  a=a.map((row,i)=>i===r||!row[c]?row:reduceRow(row.map((v,j)=>v*p[c]-row[c]*p[j])));
+  pivots.push(c);
+ }
+ requireThat(pivots.length<n,'No balance possible. Check the elements on each side.');
+ requireThat(pivots.length===n-1,'More than one independent balance. Simplify the equation.');
+ const f=names.findIndex((_,i)=>!pivots.includes(i));
+ const lcm=pivots.reduce((d,c,i)=>d/gcd(d,a[i][c])*a[i][c],1n);
+ let x=Array(n).fill(lcm<0n?-lcm:lcm);
+ pivots.forEach((c,i)=>x[c]=-a[i][f]*x[f]/a[i][c]);
+ x=reduceRow(x);
+ requireThat(x.every(v=>v>0n),'No positive balance with all these compounds.');
+ const rows=elements.map(el=>{
+  const counts=parts.map((p,i)=>BigInt(p[el]||0)*x[i]);
+  const sum=list=>list.reduce((u,v)=>u+v,0n);
+  const u=sum(counts.slice(0,left.length)),v=sum(counts.slice(left.length));
+  requireThat(u===v,'Check the equation.');
+  return [el,String(u),String(v)];
+ });
+ const terms=names.map((s,i)=>(x[i]===1n?'':x[i]+' ')+s);
+ return [terms.slice(0,left.length).join(' + ')+' → '+terms.slice(left.length).join(' + '),['Element','Left','Right'],rows];
+}
+function draw(data){
+ const points=[];
+ data.split(/\r?\n/).forEach((line,i)=>{
+  if(!line.trim())return;
+  const pair=line.trim().split(/\s*[,;\t]\s*| +/);
+  requireThat(pair.length===2&&pair.every(t=>/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Math.abs(+t)<=1e30),'Row '+(i+1)+' needs two numbers, for example 1.5, 7.2.');
+  points.push(pair.map(Number));
+ });
+ requireThat(points.length>=2&&points.length<=1000,'Enter 2–1,000 pairs of numbers.');
+ const X=points.map(p=>p[0]),Y=points.map(p=>p[1]);
+ const mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
+ const mx=mean(X),my=mean(Y),lo=Math.min(...X),hi=Math.max(...X);
+ requireThat(hi>lo,'Use at least two different X values.');
+ let bottom=Math.min(...Y),top=Math.max(...Y);
+ const pad=top===bottom?Math.max(1,Math.abs(top)*.05):(top-bottom)*.08;
+ bottom-=pad;top+=pad;
+ const px=x=>86+484*((x-lo)/(hi-lo)),py=y=>277-244*((y-bottom)/(top-bottom));
+ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'">'+esc(t)+'</text>';
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 350" role="img" aria-label="Plot of entered data" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle" fill="#153e39"><rect width="630" height="350" rx="12" fill="white"/>';
+ for(let i=0;i<=4;i++){
+  const x=86+121*i,y=277-61*i;
+  svg+='<path stroke="#dce8e5" d="M86 '+y+'H570 M'+x+' 33V277"/>'+label(x,301,fmt(lo+(hi-lo)*i/4))+'<g text-anchor="end">'+label(79,y+5,fmt(bottom+(top-bottom)*i/4))+'</g>';
+ }
+ svg+=label(328,332,$('#xlabel').value||'X')+'<g transform="translate(16 155) rotate(-90)">'+label(0,0,$('#ylabel').value||'Y')+'</g>';
+ const mode=$('#mode').value;
+ let note=points.length+' readings';
+ if(mode==='line')svg+='<polyline stroke="#0a887b" stroke-width="2.5" fill="none" points="'+points.map(([x,y])=>px(x)+','+py(y)).join(' ')+'"/>';
+ if(mode==='fit'){
+  let xx=0,yy=0,xy=0;
+  points.forEach(([x,y])=>{xx+=(x-mx)**2;yy+=(y-my)**2;xy+=(x-mx)*(y-my)});
+  const flat=Y.every(y=>y===Y[0]),m=flat?0:xy/xx,b=flat?Y[0]:my-m*mx;
+  requireThat(Number.isFinite(m)&&Number.isFinite(b)&& (flat||yy>0),'Rescale the values before fitting.');
+  note+=' · y = '+fmt(m)+'x '+(b<0?'− ':'+ ')+fmt(Math.abs(b))+' · R² '+(flat?'undefined':'= '+fmt(Math.min(1,(xy/Math.sqrt(xx)/Math.sqrt(yy))**2)));
+  svg+='<defs><clipPath id="bounds"><rect x="86" y="33" width="484" height="244"/></clipPath></defs><path clip-path="url(#bounds)" stroke="#dc642c" stroke-width="3" d="M86 '+py(m*lo+b)+'L570 '+py(m*hi+b)+'"/>';
+ }
+ svg+=points.map(([x,y])=>'<circle cx="'+px(x)+'" cy="'+py(y)+'" r="4.5" fill="#07685e" stroke="white"><title>'+x+', '+y+'</title></circle>').join('')+'</svg>';
+ return [note,svg];
+}
+const labTools=[
+ ['Equation balancer','Enter neutral compounds. Leave out charges and state labels.','Reaction','Fe + O2 -> Fe2O3','Balance','Checks atom counts only. A balanced equation does not establish that a reaction occurs.'],
+ ['Molar mass','Use capital letters for element symbols. Parentheses, brackets and hydrates are supported.','Chemical formula','CuSO4·5H2O','Calculate','Sum of atom count × atomic weight. Uses CIAAW abridged values (2024).'],
+ ['Graph plotter','Paste two columns without headings. Use commas, spaces or tabs. The plot updates as you type.','X and Y readings','0, 0.02\n1, 0.21\n2, 0.42\n3, 0.61\n4, 0.82\n5, 1.01','Plot','Connected points follow input order. Linear fit uses least squares with an intercept.']
+];
+const drafts=labTools.map(t=>t[3]);
+let graphSettings=['Concentration (mmol/L)','Absorbance','fit'];
+function labTool(i){
+ const [title,hint,caption,sample,action,tip]=labTools[i];
+ const graph=i===2;
+ $('h1').textContent=title;
+ $('#hint').textContent=hint;
+ $('#formula').textContent=tip;
+ $('#fields').innerHTML='<label>'+caption+'<textarea id="entry" spellcheck="false" maxlength="'+(graph?50000:400)+'" rows="'+(graph?6:2)+'"></textarea></label>'+
+ (graph?'<div class="pair"><label>X label<input maxlength="35" id="xlabel"></label><label>Y label<input maxlength="35" id="ylabel"></label></div><label>Chart type<select id="mode"><option value="fit">Scatter + linear fit</option><option value="line">Connected points</option><option value="dots">Scatter</option></select></label>':'');
+ const entry=$('#entry');
+ entry.value=drafts[i];
+ const settings=['#xlabel','#ylabel','#mode'];
+ if(graph)settings.forEach((id,k)=>$(id).value=graphSettings[k]);
+ function update(){
+  drafts[i]=entry.value;
+  if(graph)graphSettings=settings.map(id=>$(id).value);
+  $('#detail').replaceChildren();
+  resetResult();
+  if(!entry.value.trim())return;
+  try{
+   const [value,header,rows]=[balance,mass,draw][i](entry.value);
+   resetResult(value);
+   if(graph){
+    $('#detail').innerHTML=header;
+    const save=document.createElement('a');
+    save.textContent='Download graph ↓';
+    save.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(header);
+    save.download='ChemCalc-graph.svg';
+    $('#detail').append(save);
+   }else{
+    const table=document.createElement('table');
+    [header,...rows].forEach((row,r)=>{
+     const tr=table.insertRow();
+     row.forEach(v=>{const cell=document.createElement(r?'td':'th');cell.textContent=v;tr.append(cell)});
+    });
+    $('#detail').append(table);
+   }
+  }catch(err){resetResult('Check input');$('#work').textContent=err.message}
+ }
+ $('button[type=submit]').textContent=action;
+ $('form').oninput=update;
+ $('form').onsubmit=e=>{e.preventDefault();update()};
+ $('#clear').onclick=()=>{entry.value='';update();entry.focus()};
+ $('#example').onclick=()=>{entry.value=sample;if(graph){$('#xlabel').value='Concentration (mmol/L)';$('#ylabel').value='Absorbance';$('#mode').value='fit'}update()};
+ update();
+}
+const oldHandlers=[$('form').oninput,$('form').onsubmit,$('#clear').onclick,$('#example').onclick];
+function openTool(i){
+ document.querySelectorAll('#labnav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed','false'));
+ $('article').className=i===2?'graph':'';
+ $('#detail').replaceChildren();
+ if(i>=0)labTool(i);
+ else{
+  [$('form').oninput,$('form').onsubmit,$('#clear').onclick,$('#example').onclick]=oldHandlers;
+  $('button[type=submit]').textContent='Calculate';
+  selectTool(-1-i);
+ }
+}
+labTools.forEach(([title],i)=>{
+ const b=document.createElement('button');
+ b.textContent=title;b.onclick=()=>openTool(i);
+ $('#labnav').append(b);
+});
+openTool(0);
+
 </script>
 </html>
