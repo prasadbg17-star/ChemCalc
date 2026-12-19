@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ChemCalc · Chemistry calculators</title>
+<title>ChemCalc Lab · Chemistry calculators</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef5f3;color:#123b37;font:16px/1.55 system-ui,sans-serif}main{max-width:850px;margin:5vh auto;padding:18px}header,nav,.buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}strong{font-size:25px;letter-spacing:-1px}small{color:#41655e}nav{margin:28px 0 14px}button,input{font:inherit;border:1px solid #bfd2ce;border-radius:10px;padding:10px 14px;background:white;color:inherit}button{cursor:pointer;font-weight:600}button:hover{border-color:#087464}button[aria-pressed=true],button[type=submit]{background:#08695a;border-color:#08695a;color:white}article{background:white;border-radius:20px;padding:clamp(16px,4vw,36px);box-shadow:0 8px 32px #133e3610}h1{margin:0;font-size:28px}p{margin:6px 0 18px}section{display:grid;grid-template-columns:1fr 1fr;gap:24px}input{display:block;width:100%;margin:5px 0 14px}aside{background:#143e39;color:#fff;border-radius:14px;padding:22px;overflow-wrap:anywhere}aside small{color:#a3ead6;letter-spacing:2px}output{display:block;font-size:30px;font-weight:bold;margin:10px 0}footer{margin:18px 0}a{color:#076458}@media(max-width:650px){section{grid-template-columns:1fr}nav button{font-size:14px;padding:8px}main{margin:0 auto}}
 
@@ -27,16 +27,25 @@ td,th{padding:6px 2px;border-bottom:1px solid #ffffff29}th{color:#aff0dc;font-we
 .pair label{min-width:0}output{font-size:clamp(21px,3vw,29px)}button:active{transform:translateY(1px)}
 @media(max-width:800px){.graph section,section{grid-template-columns:1fr}nav{display:grid;grid-template-columns:repeat(4,1fr)}}
 @media(max-width:550px){main{margin:5px auto;padding:12px}#labnav button{font-size:14px}nav{grid-template-columns:1fr 1fr}aside{padding:14px}header strong{font-size:23px}#labnav{margin-top:16px}h1{font-size:23px}table{font-size:12px}}
+
+.actions,.imports{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.actions button,.imports{font-size:14px}.pick{cursor:pointer;background:#e1f5ef;border-radius:9px;color:#065c53;padding:9px 14px;font-weight:650}
+.pick:focus-within{outline:2px solid #085e54}.pick input{position:absolute;width:1px;height:1px;opacity:0}
+#detail a{display:inline-block;font-size:14px;margin:5px 16px 0 0}#err{color:#a13223}
+#work{font-size:14px}#labnav button[aria-pressed=true]{background:#113f38}
+#labnav button{border-radius:12px}header small{background:#d8eee7;padding:6px 10px;border-radius:20px}
+@media(max-width:710px){#labnav{display:grid;grid-template-columns:1fr 1fr}}
+@media print{body,aside{background:white!important}*{color:black!important}nav,#labnav,.buttons,.actions,.imports,footer,#detail a{display:none!important}main{margin:0;padding:0}article{box-shadow:none;padding:10px}.graph section{display:block}aside{padding:6px}#detail svg{max-height:350px}textarea{height:auto;field-sizing:content}table,svg{break-inside:avoid}}
 </style>
 <main>
-<header><strong><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#08695a"/><path d="M14 8h12m-9 0v9L9 30q-1 2 2 2h18q3 0 2-2l-8-13V8M14 23h12" fill="none" stroke="white" stroke-width="2.3"/></svg> ChemCalc</strong><small>Student lab tools · v3.0</small></header>
+<header><strong><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#08695a"/><path d="M14 8h12m-9 0v9L9 30q-1 2 2 2h18q3 0 2-2l-8-13V8M14 23h12" fill="none" stroke="white" stroke-width="2.3"/></svg> ChemCalc</strong><small>Lab workspace · v4.0</small></header>
 <div id="labnav"></div><nav aria-label="Calculator"></nav>
 <article><h1></h1><p id="hint"></p>
 <section>
 <form><div id="fields"></div><div class="buttons"><button type="submit">Calculate</button><button type="button" id="example">Try example</button><button type="button" id="clear">Clear</button></div></form>
 <aside aria-live="polite"><small>RESULT</small><output></output><div id="work"></div><div id="detail"></div><hr><div id="formula"></div></aside>
 </section></article>
-<footer><small>Offline ready · <a href="https://ciaaw.org/abridged-atomic-weights.htm">Atomic weights</a> · <a href="https://github.com/prasadbg17-star/ChemCalc/issues">Report a problem</a></small></footer>
+<div class="actions"><button id="print">Print / Save PDF</button><button id="check">Run 12 checks</button><span id="status" role="status"></span></div><footer><small>Offline ready · <a href="https://ciaaw.org/abridged-atomic-weights.htm">Atomic weights</a> · <a href="https://github.com/prasadbg17-star/ChemCalc/issues">Report a problem</a></small></footer>
 </main>
 <script>
 const calculators=[
@@ -214,7 +223,45 @@ function balance(raw){
  const terms=names.map((s,i)=>(x[i]===1n?'':x[i]+' ')+s);
  return [terms.slice(0,left.length).join(' + ')+' → '+terms.slice(left.length).join(' + '),['Element','Left','Right'],rows];
 }
-function draw(data){
+function titrate(p){
+ requireThat(p.length>=5,'Use at least five readings covering both sides of the jump.');
+ const slopes=[];
+ for(let i=0;i<p.length;i++){
+  const [x,y]=p[i];
+  requireThat(x>=0&&(!i||x>p[i-1][0]),'Volumes must increase, with no duplicates or negative values.');
+  if(i){
+   const [u,v]=p[i-1],s=(y-v)/(x-u);
+   requireThat(Number.isFinite(s),'Check spacing between readings.');
+   slopes.push([(u+x)/2,s]);
+  }
+ }
+ const max=Math.max(...slopes.map(r=>Math.abs(r[1])));
+ requireThat(max>0,'The pH is constant.');
+ const peaks=slopes.map((r,i)=>Math.abs(r[1])>=max*(1-1e-9)?i:-1).filter(i=>i>=0);
+ requireThat(peaks.length===1,'No unique steepest interval. Inspect the curve in Graph plotter.');
+ const i=peaks[0];
+ requireThat(i>0&&i<slopes.length-1,'Steepest interval at the edge. Add readings on both sides.');
+ const [mid,slope]=slopes[i];
+ return {mid,slope,slopes,i,warning:slopes.some(r=>r[1]*slope<0)?' Direction changes detected. Check for noisy readings.':''};
+}
+function csvText(raw){
+ const rows=raw.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+ const clean=s=>s.trim().replace(/^"([^"]*)"$/,'$1');
+ const split=r=>r.split(/[,;\t]/).map(clean);
+ const head=split(rows[0]);
+ const labels=head.length===2&&head.every(t=>/[a-zA-Z]/.test(t)&&!Number.isFinite(Number(t)))?split(rows.shift()):null;
+ return [rows.map(r=>split(r).join(',')).join('\n'),labels];
+}
+function fileLink(title,name,contents){
+ const a=document.createElement('a');a.textContent=title;a.download=name;
+ a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(contents);
+ $('#detail').append(a);
+}
+let graphInfo;
+const demo='0, 2.1\n5, 2.5\n9, 3.4\n9.8, 4.6\n10.2, 9.4\n11, 10.6\n15, 11.5\n20, 11.9';
+
+function draw(data,titration=false){
+ graphInfo=null;
  const points=[];
  data.split(/\r?\n/).forEach((line,i)=>{
   if(!line.trim())return;
@@ -223,6 +270,8 @@ function draw(data){
   points.push(pair.map(Number));
  });
  requireThat(points.length>=2&&points.length<=1000,'Enter 2–1,000 pairs of numbers.');
+ const analysis=titration?titrate(points):null;
+ graphInfo={points,analysis};
  const X=points.map(p=>p[0]),Y=points.map(p=>p[1]);
  const mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
  const mx=mean(X),my=mean(Y),lo=Math.min(...X),hi=Math.max(...X);
@@ -239,9 +288,15 @@ function draw(data){
   svg+='<path stroke="#dce8e5" d="M86 '+y+'H570 M'+x+' 33V277"/>'+label(x,301,fmt(lo+(hi-lo)*i/4))+'<g text-anchor="end">'+label(79,y+5,fmt(bottom+(top-bottom)*i/4))+'</g>';
  }
  svg+=label(328,332,$('#xlabel').value||'X')+'<g transform="translate(16 155) rotate(-90)">'+label(0,0,$('#ylabel').value||'Y')+'</g>';
- const mode=$('#mode').value;
+ const mode=titration?'line':$('#mode').value;
  let note=points.length+' readings';
  if(mode==='line')svg+='<polyline stroke="#0a887b" stroke-width="2.5" fill="none" points="'+points.map(([x,y])=>px(x)+','+py(y)).join(' ')+'"/>';
+ if(titration){
+  const {i,mid,slope,warning}=analysis;
+  note='Estimated endpoint ≈ '+fmt(mid)+' mL';
+  graphInfo.caption='Steepest interval '+points[i][0]+'–'+points[i+1][0]+' mL · ΔpH/ΔV = '+fmt(slope)+' per mL.'+warning;
+  svg+='<path d="M'+px(mid)+' 33V277" stroke="#cb5228" stroke-width="2.5" stroke-dasharray="6 4"/>';
+ }
  if(mode==='fit'){
   let xx=0,yy=0,xy=0;
   points.forEach(([x,y])=>{xx+=(x-mx)**2;yy+=(y-my)**2;xy+=(x-mx)*(y-my)});
@@ -256,30 +311,57 @@ function draw(data){
 const labTools=[
  ['Equation balancer','Enter neutral compounds. Leave out charges and state labels.','Reaction','Fe + O2 -> Fe2O3','Balance','Checks atom counts only. A balanced equation does not establish that a reaction occurs.'],
  ['Molar mass','Use capital letters for element symbols. Parentheses, brackets and hydrates are supported.','Chemical formula','CuSO4·5H2O','Calculate','Sum of atom count × atomic weight. Uses CIAAW abridged values (2024).'],
- ['Graph plotter','Paste two columns without headings. Use commas, spaces or tabs. The plot updates as you type.','X and Y readings','0, 0.02\n1, 0.21\n2, 0.42\n3, 0.61\n4, 0.82\n5, 1.01','Plot','Connected points follow input order. Linear fit uses least squares with an intercept.']
+ ['Graph plotter','Paste two columns without headings. Use commas, spaces or tabs. The plot updates as you type.','X and Y readings','0, 0.02\n1, 0.21\n2, 0.42\n3, 0.61\n4, 0.82\n5, 1.01','Plot','Connected points follow input order. Linear fit uses least squares with an intercept.'],
+ ['Titration','Enter increasing volumes (mL) and measured pH. Replace the example with readings from one well-defined pH jump.','Volume (mL), pH',demo,'Analyse','The dashed line marks the midpoint of the largest absolute ΔpH/ΔV interval. This estimate is sensitive to noise and sampling. Check the curve before reporting it.']
 ];
 const drafts=labTools.map(t=>t[3]);
 let graphSettings=['Concentration (mmol/L)','Absorbance','fit'];
 function labTool(i){
  const [title,hint,caption,sample,action,tip]=labTools[i];
- const graph=i===2;
+ const graph=i>=2,titration=i===3;
  $('h1').textContent=title;
  $('#hint').textContent=hint;
  $('#formula').textContent=tip;
  $('#fields').innerHTML='<label>'+caption+'<textarea id="entry" spellcheck="false" maxlength="'+(graph?50000:400)+'" rows="'+(graph?6:2)+'"></textarea></label>'+
  (graph?'<div class="pair"><label>X label<input maxlength="35" id="xlabel"></label><label>Y label<input maxlength="35" id="ylabel"></label></div><label>Chart type<select id="mode"><option value="fit">Scatter + linear fit</option><option value="line">Connected points</option><option value="dots">Scatter</option></select></label>':'');
  const entry=$('#entry');
+ if(graph){
+  $('#fields').insertAdjacentHTML('beforeend','<div class="imports"><label class="pick">Import CSV<input id="csv" type="file" accept=".csv,.tsv,.txt"></label><small>Two columns · optional header</small></div><div id="err" role="alert"></div>');
+  if(titration){
+   $('.pair').hidden=true;$('.pair').style.display='none';
+   $('#mode').parentElement.hidden=true;
+   $('#xlabel').value='Volume (mL)';$('#ylabel').value='pH';
+  }
+  $('#csv').oninput=e=>e.stopPropagation();
+  $('#csv').onchange=async e=>{
+   const file=e.target.files[0];if(!file)return;
+   e.target.value='';
+   try{
+    requireThat(file.size<100000,'Use a file smaller than 100 KB.');
+    const [raw,labels]=csvText(await file.text());
+    if(entry!==$('#entry'))return;
+    requireThat(raw.length<=50000&&raw.length,'Use 1–50,000 characters of data.');
+    entry.value=raw;
+    if(!titration){
+     $('#xlabel').value=labels?.[0].slice(0,35)||'X';
+     $('#ylabel').value=labels?.[1].slice(0,35)||'Y';
+    }
+    update();
+   }catch(err){if(entry===$('#entry'))$('#err').textContent=err.message}
+  };
+ }
  entry.value=drafts[i];
  const settings=['#xlabel','#ylabel','#mode'];
- if(graph)settings.forEach((id,k)=>$(id).value=graphSettings[k]);
+ if(graph&&!titration)settings.forEach((id,k)=>$(id).value=graphSettings[k]);
  function update(){
   drafts[i]=entry.value;
-  if(graph)graphSettings=settings.map(id=>$(id).value);
+  if(graph)$('#err').textContent="";
+  if(graph&&!titration)graphSettings=settings.map(id=>$(id).value);
   $('#detail').replaceChildren();
   resetResult();
   if(!entry.value.trim())return;
   try{
-   const [value,header,rows]=[balance,mass,draw][i](entry.value);
+   const [value,header,rows]=[balance,mass,draw,t=>draw(t,true)][i](entry.value);
    resetResult(value);
    if(graph){
     $('#detail').innerHTML=header;
@@ -288,6 +370,10 @@ function labTool(i){
     save.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(header);
     save.download='ChemCalc-graph.svg';
     $('#detail').append(save);
+    const {points,analysis,caption}=graphInfo;
+    $('#work').textContent=caption||'';
+    fileLink('Data CSV','readings.csv',(titration?'Volume (mL),pH':'X,Y')+'\n'+points.map(p=>p.join(',')).join('\n'));
+    if(analysis)fileLink('Slopes CSV','slopes.csv','Midpoint (mL),Delta pH per mL\n'+analysis.slopes.map(p=>p.join(',')).join('\n'));
    }else{
     const table=document.createElement('table');
     [header,...rows].forEach((row,r)=>{
@@ -302,14 +388,14 @@ function labTool(i){
  $('form').oninput=update;
  $('form').onsubmit=e=>{e.preventDefault();update()};
  $('#clear').onclick=()=>{entry.value='';update();entry.focus()};
- $('#example').onclick=()=>{entry.value=sample;if(graph){$('#xlabel').value='Concentration (mmol/L)';$('#ylabel').value='Absorbance';$('#mode').value='fit'}update()};
+ $('#example').onclick=()=>{entry.value=sample;if(graph&&!titration){$('#xlabel').value='Concentration (mmol/L)';$('#ylabel').value='Absorbance';$('#mode').value='fit'}update()};
  update();
 }
 const oldHandlers=[$('form').oninput,$('form').onsubmit,$('#clear').onclick,$('#example').onclick];
 function openTool(i){
  document.querySelectorAll('#labnav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed','false'));
- $('article').className=i===2?'graph':'';
+ $('article').className=i>=2?'graph':'';
  $('#detail').replaceChildren();
  if(i>=0)labTool(i);
  else{
@@ -323,7 +409,26 @@ labTools.forEach(([title],i)=>{
  b.textContent=title;b.onclick=()=>openTool(i);
  $('#labnav').append(b);
 });
-openTool(0);
+openTool(3);
+$('#print').onclick=()=>window.print();
+$('#check').onclick=()=>{
+ const tests=[
+ ['Water',()=>mass('H2O')[0]==='18.015 g/mol'],
+ ['Groups',()=>atoms('Ca(OH)2').H===2],
+ ['Hydrates',()=>atoms('CuSO4·5H2O').O===9],
+ ['Balance',()=>balance('Fe + O2 -> Fe2O3')[0]==='4 Fe + 3 O2 → 2 Fe2O3'],
+ ['CSV',()=>csvText('X,Y\n1,2')[0]==='1,2'],
+ ['Endpoint',()=>titrate(demo.split('\n').map(s=>s.split(',').map(Number))).mid===10],
+ ['Descending pH',()=>titrate([[0,12],[1,11],[2,10],[3,4],[4,3]]).mid===2.5],
+ ['Molarity',()=>calculators[0][6](10,100,500)===0.2],
+ ['pH',()=>calculators[5][6](0.001)===3],
+ ['Dilution',()=>calculators[3][6](1,0.1,250)===25],
+ ['Yield',()=>calculators[4][6](4,5)===80],
+ ['Duplicate volume',()=>{try{titrate([[0,1],[1,2],[1,4],[2,6],[3,8]])}catch(e){return e.message.includes('Volumes')}return false}]
+ ];
+ const failed=tests.filter(([name,run])=>{try{return !run()}catch{return true}});
+ $('#status').textContent=(tests.length-failed.length)+' of '+tests.length+' checks passed'+(failed.length?' · Failed '+failed.map(t=>t[0]).join(', '):'');
+};
 
 </script>
 </html>
