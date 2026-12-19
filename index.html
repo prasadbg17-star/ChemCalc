@@ -5,9 +5,19 @@
 <title>ChemCalc · Chemistry calculators</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef5f3;color:#123b37;font:16px/1.55 system-ui,sans-serif}main{max-width:850px;margin:5vh auto;padding:18px}header,nav,.buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}strong{font-size:25px;letter-spacing:-1px}small{color:#41655e}nav{margin:28px 0 14px}button,input{font:inherit;border:1px solid #bfd2ce;border-radius:10px;padding:10px 14px;background:white;color:inherit}button{cursor:pointer;font-weight:600}button:hover{border-color:#087464}button[aria-pressed=true],button[type=submit]{background:#08695a;border-color:#08695a;color:white}article{background:white;border-radius:20px;padding:clamp(16px,4vw,36px);box-shadow:0 8px 32px #133e3610}h1{margin:0;font-size:28px}p{margin:6px 0 18px}section{display:grid;grid-template-columns:1fr 1fr;gap:24px}input{display:block;width:100%;margin:5px 0 14px}aside{background:#143e39;color:#fff;border-radius:14px;padding:22px;overflow-wrap:anywhere}aside small{color:#a3ead6;letter-spacing:2px}output{display:block;font-size:30px;font-weight:bold;margin:10px 0}footer{margin:18px 0}a{color:#076458}@media(max-width:650px){section{grid-template-columns:1fr}nav button{font-size:14px;padding:8px}main{margin:0 auto}}
+
+body{background:linear-gradient(120deg,#e9f6f3,#f6f6ed);min-height:100vh;margin:0;padding-top:1px}
+main{max-width:950px}nav{gap:6px}nav button{font-size:14px;padding:9px 11px}
+header strong{letter-spacing:-.8px;font-size:29px}
+article{border:1px solid #d9e6e1}aside{background:linear-gradient(140deg,#113a36,#095b52);align-self:start;min-height:235px}
+hr{border:0;border-top:1px solid #ffffff40;margin:20px 0}
+select{display:block;width:100%;font:inherit;color:inherit;padding:10px;border:1px solid #bfd2ce;background:white;border-radius:10px;margin:5px 0 12px}
+.pair{display:flex;gap:10px}.pair label{flex:1}#work{color:#c3f4df}section>*{min-width:0}
+:focus-visible{outline:3px solid #ae6700;outline-offset:2px}
+@media(max-width:500px){nav{display:grid;grid-template-columns:1fr 1fr}nav button{font-size:13px;padding:8px 3px}.buttons button{padding:9px;font-size:14px}header small{font-size:12px}}
 </style>
 <main>
-<header><strong>⚗ ChemCalc</strong><small>Student lab tools</small></header>
+<header><strong>⚗ ChemCalc</strong><small>Student lab tools · v2.0</small></header>
 <nav aria-label="Calculator"></nav>
 <article><h1></h1><p id="hint"></p>
 <section>
@@ -33,7 +43,25 @@ const calculators=[
 ['Yield','Compare the actual product mass with the theoretical mass.',
 ['Actual yield (g)','Theoretical yield (g)'],[4,5],
 'Yield = actual ÷ theoretical × 100','%',(a,t)=>a/t*100,(a,t)=>a+' ÷ '+t+' × 100']
+,
+['pH','Estimate pH from hydrogen ion concentration in a dilute, ideal aqueous solution. Enter [H⁺], not the initial acid concentration.',
+['Hydrogen ion concentration (mol/L)'],[0.001],
+'pH ≈ −log₁₀([H⁺] / 1 mol L⁻¹)','',h=>-Math.log10(h),h=>'−log₁₀('+h+')'],
+['Units','Convert mass, volume, amount of substance or molar concentration.',
+['Value'],[250],'Multiply by the source unit factor and divide by the destination factor.','',v=>v,v=>String(v)],
+['Mass to moles','Convert sample mass to amount of substance using its molar mass.',
+['Sample mass (g)','Molar mass (g/mol)'],[9.0075,18.015],
+'n = mass ÷ molar mass','mol',(m,w)=>m/w,(m,w)=>m+' ÷ '+w]
 ];
+const groups={Volume:{mL:0.001,L:1,µL:0.000001},Mass:{g:1,mg:0.001,kg:1000,µg:0.000001},Amount:{mol:1,mmol:0.001,µmol:0.000001},Concentration:{'mol/L':1,'mmol/L':0.001,'µmol/L':0.000001}};
+function options(group){return Object.keys(group).map(k=>'<option>'+k+'</option>').join('')}
+function loadUnits(){
+ const list=options(groups[$('#kind').value]);
+ $('#from').innerHTML=list;
+ $('#to').innerHTML=list;
+ $('#to').selectedIndex=1;
+ resetResult();
+}
 const $=s=>document.querySelector(s),fmt=x=>String(Number(x.toPrecision(6)));
 let current;
 function resetResult(message='—'){
@@ -48,6 +76,12 @@ function selectTool(i){
  $('#hint').textContent=hint;
  $('#formula').textContent=formula;
  $('#fields').innerHTML=labels.map((label,j)=>'<label>'+label+'<input type="number" required step="any" min="0" placeholder="e.g. '+values[j]+'"></label>').join('');
+ if(i===6){
+ $('#fields').insertAdjacentHTML('afterbegin','<label>Quantity<select id="kind">'+options(groups)+'</select></label>');
+ $('#fields').insertAdjacentHTML('beforeend','<div class="pair"><label>From<select id="from"></select></label><label>To<select id="to"></select></label></div>');
+ $('#kind').onchange=loadUnits;
+ loadUnits();
+ }
  resetResult();
 }
 calculators.forEach(([title],i)=>{
@@ -58,19 +92,27 @@ $('form').oninput=()=>resetResult();
 $('form').onsubmit=e=>{
  e.preventDefault();
  const x=Array.from(document.querySelectorAll('input'),el=>el.valueAsNumber);
+ if(current===6){
+ const factors=groups[$('#kind').value],a=$('#from').value,b=$('#to').value;
+ const k=factors[a]/factors[b],y=x[0]*k;
+ if(!Number.isFinite(y)||(x[0]!==0&&y===0))return resetResult('Outside numeric range.');
+ resetResult(fmt(y)+' '+b);
+ $('#work').textContent=x[0]+' '+a+' × '+fmt(k)+' '+b+'/'+a;
+ return;
+ }
  if(x.some((v,j)=>v<=0 && !(current===4 && j===0 && v===0)))return resetResult('Use positive values.');
  if(current===3 && x[1]>x[0])return resetResult('Target exceeds stock concentration.');
  const [,,,,,unit,compute,steps]=calculators[current];
  const result=compute(...x);
- if(!Number.isFinite(result)||result===0&&x[0]!==0)return resetResult('Outside numeric range.');
- resetResult(fmt(result)+' '+unit);
+ if(!Number.isFinite(result)||current!==5&&result===0&&x[0]!==0)return resetResult('Outside numeric range.');
+ resetResult((current===5?'pH ':'')+fmt(result)+(unit?' '+unit:''));
  $('#work').textContent=steps(...x)+(current===4&&result>100?' · Above 100%. Check purity, drying and measurements.':'');
 };
 $('#example').onclick=()=>{
  document.querySelectorAll('input').forEach((el,j)=>el.value=calculators[current][3][j]);
  $('form').requestSubmit();
 };
-$('#clear').onclick=()=>{$('form').reset();resetResult();$('input').focus()};
+$('#clear').onclick=()=>{$('form').reset();if(current===6)loadUnits();resetResult();$('input').focus()};
 selectTool(0);
 </script>
 </html>
